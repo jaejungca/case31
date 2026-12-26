@@ -21,7 +21,7 @@ execute:
   echo: fenced
 ---
 
-## **Overview** {.unnumbered}
+# **Overview** {.unnumbered}
 
 In this assignment, you will prepare survey data for analysis using R and Quarto. The data come from Case 31, Employees Federal Credit Union. You will read an SPSS data file, inspect it, document the survey variables, clean coding problems, reverse-code selected items, and decide whether two multi-item measures can be combined into indexes.
 
@@ -29,7 +29,7 @@ The goal is a transparent, reproducible workflow that another analyst can follow
 
 **How to work:** Each code chunk below is complete and runs as written. Run them in order, then answer the questions in your own words in the text between chunks. Replace each *Your answer:* line with your answer.
 
-## **Learning outcomes** {.unnumbered}
+# **Learning outcomes** {.unnumbered}
 
 After completing this assignment, you should be able to:
 
@@ -44,7 +44,7 @@ After completing this assignment, you should be able to:
 9.  Add, edit, and remove variable labels and value labels with the `labelled` package, using the case coding instructions.
 10. Render a Quarto document to HTML and publish it on GitHub Pages.
 
-## **Files and software** {.unnumbered}
+# **Files and software** {.unnumbered}
 
 Place these files in the same project folder as this QMD file:
 
@@ -73,11 +73,11 @@ library(gt)
 set_theme(theme_minimal())
 ```
 
-## **Four Types of Measurement Scales** {.unnumbered}
+# **Four Types of Measurement Scales** {.unnumbered}
 
 ![](images/paste-2.png)
 
-## Import and inspect the SPSS data
+# **Import and inspect the SPSS data**
 
 `read_sav()` reads the SPSS file and keeps the variable labels and value labels as metadata. By default (`user_na = FALSE`), values that SPSS flags as user-defined missing are converted to ordinary `NA`.
 
@@ -97,10 +97,10 @@ skim(data_raw) # descriptive statistics, including missing values
 summary(data_raw) # Min, Max
 ```
 
-### Questions to answer
+## Questions to answer
 
 ::: callout-note
-#### Questions
+### Questions
 
 1.  How many rows and columns are in the imported data?
 2.  What are the variable names?
@@ -124,7 +124,7 @@ data_raw |>
 *Your answer here*
 :::
 
-## **Create a data dictionary**
+# **Create a data dictionary**
 
 SPSS files store metadata that is not visible in the data frame itself. `haven` keeps it as attributes. The chunk below builds a compact dictionary with each variable's label, class, number of distinct values, and value labels.
 
@@ -155,10 +155,10 @@ Alternatively, you can use `view_df()` in the Console to browse the labels inter
 data_raw |> view_df()
 ```
 
-### Questions to Answer
+## Questions to Answer
 
 ::: callout-note
-#### Questions
+### Questions
 
 1.  Which variables have clear, useful labels?
 2.  Which labels should be revised for readability in your report?
@@ -172,11 +172,11 @@ data_raw |> view_df()
 
 Keep `data_raw` unchanged as a reference copy. Do all cleaning on a copy.
 
-## **Improve the metadata with the case coding instructions**
+# **Improve the metadata with the case coding instructions**
 
 Labels are documentation that travels with the data. Stripping them (for example with `as.numeric()`) throws that documentation away, so we keep the labels and repair them where they are incomplete.
 
-### Coding instructions (Case Exhibit 31.2)
+## Coding instructions (Case Exhibit 31.2)
 
 | Response scale | Coding |
 |------------------------------------|------------------------------------|
@@ -190,10 +190,10 @@ Labels are documentation that travels with the data. Stripping them (for example
 
 > The exhibit does not list question numbers. Matching it to the questionnaire: q3 to q6 and q30 to q34 are the agreement items; q7 and q8 use very high to very low; q9 is the frequency item; q10 is excellent to poor; q37 is excellent to very poor; q11, q12, q27, and q38 are yes/no; and q13 to q26 are awareness/use items.
 
-#### Questions to Answer
+### Questions to Answer
 
 ::: callout-note
-#### Questions
+### Questions
 
 Compare this table with the value labels you printed in Section 2. Which codes in the file have no label?
 :::
@@ -202,7 +202,7 @@ Compare this table with the value labels you printed in Section 2. Which codes i
 *Your answer:*
 :::
 
-### Add, edit, and remove labels with labelled package
+## Add, edit, and remove labels with labelled package
 
 The `labelled` package works well with the tidyverse. The main functions are:
 
@@ -232,7 +232,7 @@ data_raw$q7 |> remove_var_label()
 data_raw$q7 |> val_labels()
 ```
 
-### Fixing Metadata Problems
+## Fixing Metadata Problems
 
 The chunk below fixes the problems found by comparing the file with Exhibit 31.2. It adds the missing "unaware" and "no answer" codes and labels the two precomputed variables.
 
@@ -286,7 +286,7 @@ val_labels(data_labelled$q37)
 view_df(data_labelled)
 ```
 
-### Questions to answer
+## Questions to answer
 
 ::: callout-note
 ### Questions
@@ -305,7 +305,7 @@ data_labelled <- data_labelled |>
 ```
 :::
 
-## **Create an analysis copy**
+# **Create an analysis copy**
 
 -   Questionnaire variables have names that start with `q` followed by a number.
 -   The file also contains `OverallEmployeePerformace` and `employeeperformance`, which look like precomputed summaries. Create an analysis copy that keeps the questionnaire variables only. The labels are kept.
@@ -318,10 +318,10 @@ data <- data_labelled |>
 names(data)
 ```
 
-### Questions to Answer
+## Questions to Answer
 
 ::: callout-note
-### Questions
+## Questions
 
 Explain why using an already computed index could be a problem when the purpose of this assignment is to evaluate and construct measures.
 :::
@@ -330,7 +330,7 @@ Explain why using an already computed index could be a problem when the purpose 
 *Your answer:*
 :::
 
-### Data-quality checks
+## Data-quality checks
 
 Check the range of each variable against the questionnaire coding. This table lists the distinct values, the count of missing values, and the percent missing for each variable.
 
@@ -350,10 +350,10 @@ data |>
   gt()
 ```
 
-### Questions to Answer
+## Questions to Answer
 
 ::: callout-note
-### Questions
+## Questions
 
 Compare these values with the questionnaire. Does any variable contain a value that the questionnaire does not define?
 :::
@@ -362,7 +362,7 @@ Compare these values with the questionnaire. Does any variable contain a value t
 *Your answer:*
 :::
 
-## **Recode special responses and reverse-code items**
+# **Recode special responses and reverse-code items**
 
 Reverse coding is needed when a larger number represents a less favorable response than a smaller number. After reverse coding, larger values should mean the same thing across all items that will be combined.
 
@@ -370,7 +370,7 @@ Reverse coding is needed when a larger number represents a less favorable respon
 
 -   For example, q37 runs 1 to 5, but the labels run from "Excellent" to "Very Poor", so the labels are reversed. We want the labels to match the numeric order, so we will relabel q37 as "Very Poor" = 1 through "Excellent" = 5.
 
-### "No Opinion" and "No answer" responses
+## "No Opinion" and "No answer" responses
 
 According to Exhibit 31.2, q7 and q8 use 6 for "No Opinion", and q37 uses 6 for "No answer". Neither is a rating, so both must be treated as missing. First check whether any 6s remain in the data.
 
@@ -388,9 +388,9 @@ data <- data |>
   mutate(across(c(q7, q8, q37), \(x) na_if(x, 6)))
 ```
 
-### Reverse coding
+## Reverse coding
 
-#### **List of items to reverse-code**:
+### **List of items to reverse-code**:
 
 -   q7, q8, and q37: very high to very low (1 = very high, 5 = very low)
 
@@ -458,14 +458,16 @@ data <- data |>
   )
 ```
 
-#### **Awareness items** are deliberately **not** reversed. Read the questionnaire and value labels, then answer the questions below.
+### **Awareness items** 
+
+They are deliberately **not** reversed. Read the questionnaire and value labels, then answer the questions below.
 
 -   **q13 to q26** (awareness and use of products and services) have the categories "Aware and have used", "Aware but have not used", and "Unaware". These are categories, not a rating from bad to good, so a formula such as `4 - x` has no meaningful interpretation. (The yes/no items q11, q12, q27, and q38 are also categories.)
 
-#### Tasks: Treating Awareness Items as Ordinal Scale
+### Tasks: Treating Awareness Items as Ordinal Scale
 
 ::: callout-note
-#### Tasks to Do
+### Tasks to Do
 
 Let's suppose you want to treat awareness questions (q13 through q26) as an ordinal scale and thus want to create new variables by reverse-coding them. Write the code below. Code to reverse q13r through q26r. Add appropriate variable labels and value labels. Explain your code line by line
 :::
@@ -516,7 +518,7 @@ data <- data |>
     3.  Finally, we return `x_rev`, which will be stored as a new variable with the suffix "r" (e.g., `q13r`, `q14r`, etc.).
 :::
 
-### Verify the Recoding
+## Verify the Recoding
 
 Never assume a recode worked. Compare the original and reversed values with a cross-tabulation.
 
@@ -529,14 +531,16 @@ data |> count(q37, q37r)
 data |> count(q13, q13r)
 ```
 
-Check that:
+::: {.callout-caution title="Caution"}
+**Check that:**
 
 -   "No Opinion" is missing for q7, q8, and q37;
 -   the lowest original value became the highest reversed value, and the highest became the lowest;
 -   missing values stayed missing; and
 -   larger reversed values now mean a more favorable response.
+:::
 
-## **Evaluate candidate multi-item measures**
+# **Evaluate candidate multi-item measures**
 
 Two groups of items may form multi-item measures:
 
@@ -547,7 +551,7 @@ Do not create an index just because items sit next to each other in the question
 
 Statistical functions such as `psych::alpha()` expect plain numbers, so we remove the labels from the item sets only (the data keep their labels). `remove_val_labels()` strips the value labels and `remove_var_label()` strips the variable labels.
 
-### Employee proficiency
+## Employee proficiency
 
 ```{r}
 #| label: employee-alpha
@@ -577,7 +581,7 @@ employee_fa$loadings
 employee_fa$communality
 ```
 
-### Operational effectiveness
+## Operational effectiveness
 
 ```{r}
 #| label: operations-alpha
@@ -606,7 +610,7 @@ operations_fa$loadings
 operations_fa$communality
 ```
 
-### Questions to Answer
+## Questions to Answer
 
 ::: {.callout-note title="Questions"}
 For each candidate measure:
@@ -624,7 +628,7 @@ For each candidate measure:
 *Your answer here*
 :::
 
-### Create indexes only when justified
+## Create indexes only when justified
 
 If your evaluation supports an index, compute each respondent's mean across the items. A mean stays on the original response scale, so it is easy to interpret. `rowMeans()` returns `NaN` for a respondent with no valid answers, so the code converts `NaN` to `NA`.
 
@@ -651,7 +655,7 @@ data |>
   summary()
 ```
 
-## **Report your data-preparation decisions**
+# **Report your data-preparation decisions**
 
 :::: {.callout-note title="Instructions"}
 Write a concise narrative that covers:
@@ -676,14 +680,14 @@ Include tables or output that help a reader verify your decisions. Do not paste 
 
 :::
 
-## **Confirming Completeness of Data Wrangling with Data Dictionary**
+# **Confirming Completeness of Data Wrangling with Data Dictionary**
 
 ```{r}
 # Data dictionary with view_df()
 data |> view_df()
 ```
 
-## **Save your work to a new SPSS file**
+# **Save your work to a new SPSS file**
 
 **Instructions:**
 
@@ -700,11 +704,11 @@ data |>
   write_sav("Case 31 Data_efcu_1_cleaned.sav")
 ```
 
-## **Render and publish your report**
+# **Render and publish your report**
 
 Your final submission is a rendered HTML report published on GitHub Pages.
 
-### Render locally
+## Render locally
 
 Save this file in your GitHub repository. In the Positron Terminal, confirm you are in the repository folder and run:
 
@@ -720,7 +724,7 @@ Check that:
 -   no local computer paths or private information appear; and
 -   the report makes sense without opening the R console.
 
-### Publish on GitHub Pages
+## Publish on GitHub Pages
 
 Commit and push your QMD file and supporting files. Then publish the rendered report using the method shown in class. With Quarto's publishing command:
 
@@ -730,7 +734,7 @@ quarto publish gh-pages IC-M08-Data-Preparation-Case-31-R.qmd
 
 If your repository uses a different GitHub Pages workflow, follow the course instructions. Confirm the public URL opens in a browser that is not signed in to GitHub.
 
-## **Submission requirements**
+# **Submission requirements**
 
 Submit:
 
@@ -741,7 +745,7 @@ Submit:
 
 2.  the rendered HTML file
 
-## **Appendix**
+# **Appendix**
 
 Replace the placeholder with the full public URL of your report. The link must be clickable in the rendered HTML.
 
