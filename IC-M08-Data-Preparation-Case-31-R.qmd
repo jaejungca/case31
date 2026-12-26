@@ -21,7 +21,7 @@ execute:
   echo: fenced
 ---
 
-## Overview {.unnumbered}
+## **Overview** {.unnumbered}
 
 In this assignment, you will prepare survey data for analysis using R and Quarto. The data come from Case 31, Employees Federal Credit Union. You will read an SPSS data file, inspect it, document the survey variables, clean coding problems, reverse-code selected items, and decide whether two multi-item measures can be combined into indexes.
 
@@ -29,7 +29,7 @@ The goal is a transparent, reproducible workflow that another analyst can follow
 
 **How to work:** Each code chunk below is complete and runs as written. Run them in order, then answer the questions in your own words in the text between chunks. Replace each *Your answer:* line with your answer.
 
-## Learning outcomes {.unnumbered}
+## **Learning outcomes** {.unnumbered}
 
 After completing this assignment, you should be able to:
 
@@ -44,7 +44,7 @@ After completing this assignment, you should be able to:
 9.  Add, edit, and remove variable labels and value labels with the `labelled` package, using the case coding instructions.
 10. Render a Quarto document to HTML and publish it on GitHub Pages.
 
-## Files and software {.unnumbered}
+## **Files and software** {.unnumbered}
 
 Place these files in the same project folder as this QMD file:
 
@@ -73,7 +73,7 @@ library(gt)
 set_theme(theme_minimal())
 ```
 
-## Four Types of Measurement Scales {.unnumbered}
+## **Four Types of Measurement Scales** {.unnumbered}
 
 ![](images/paste-2.png)
 
@@ -124,7 +124,7 @@ data_raw |>
 *Your answer here*
 :::
 
-## Create a data dictionary
+## **Create a data dictionary**
 
 SPSS files store metadata that is not visible in the data frame itself. `haven` keeps it as attributes. The chunk below builds a compact dictionary with each variable's label, class, number of distinct values, and value labels.
 
@@ -172,7 +172,7 @@ data_raw |> view_df()
 
 Keep `data_raw` unchanged as a reference copy. Do all cleaning on a copy.
 
-## Improve the metadata with the case coding instructions
+## **Improve the metadata with the case coding instructions**
 
 Labels are documentation that travels with the data. Stripping them (for example with `as.numeric()`) throws that documentation away, so we keep the labels and repair them where they are incomplete.
 
@@ -305,7 +305,7 @@ data_labelled <- data_labelled |>
 ```
 :::
 
-## Create an analysis copy
+## **Create an analysis copy**
 
 -   Questionnaire variables have names that start with `q` followed by a number.
 -   The file also contains `OverallEmployeePerformace` and `employeeperformance`, which look like precomputed summaries. Create an analysis copy that keeps the questionnaire variables only. The labels are kept.
@@ -362,7 +362,7 @@ Compare these values with the questionnaire. Does any variable contain a value t
 *Your answer:*
 :::
 
-## Recode special responses and reverse-code items
+## **Recode special responses and reverse-code items**
 
 Reverse coding is needed when a larger number represents a less favorable response than a smaller number. After reverse coding, larger values should mean the same thing across all items that will be combined.
 
@@ -536,7 +536,7 @@ Check that:
 -   missing values stayed missing; and
 -   larger reversed values now mean a more favorable response.
 
-## Evaluate candidate multi-item measures
+## **Evaluate candidate multi-item measures**
 
 Two groups of items may form multi-item measures:
 
@@ -651,7 +651,7 @@ data |>
   summary()
 ```
 
-## Report your data-preparation decisions
+## **Report your data-preparation decisions**
 
 :::: {.callout-note title="Instructions"}
 Write a concise narrative that covers:
@@ -676,14 +676,14 @@ Include tables or output that help a reader verify your decisions. Do not paste 
 
 :::
 
-## Confirming Completeness of Data Wrangling with Data Dictionary
+## **Confirming Completeness of Data Wrangling with Data Dictionary**
 
 ```{r}
 # Data dictionary with view_df()
 data |> view_df()
 ```
 
-## Save your work to a new SPSS file
+## **Save your work to a new SPSS file**
 
 **Instructions:**
 
@@ -700,7 +700,7 @@ data |>
   write_sav("Case 31 Data_efcu_1_cleaned.sav")
 ```
 
-## Render and publish your report
+## **Render and publish your report**
 
 Your final submission is a rendered HTML report published on GitHub Pages.
 
@@ -730,7 +730,7 @@ quarto publish gh-pages IC-M08-Data-Preparation-Case-31-R.qmd
 
 If your repository uses a different GitHub Pages workflow, follow the course instructions. Confirm the public URL opens in a browser that is not signed in to GitHub.
 
-## Submission requirements
+## **Submission requirements**
 
 Submit:
 
@@ -741,7 +741,7 @@ Submit:
 
 2.  the rendered HTML file
 
-## Appendix: GitHub Pages link
+## **Appendix**
 
 Replace the placeholder with the full public URL of your report. The link must be clickable in the rendered HTML.
 
