@@ -96,17 +96,15 @@ skim(data_raw) # descriptive statistics, including missing values
 summary(data_raw) # Min, Max
 ```
 
-If your course materials provide `view_df()` (from the sjPlot package), you can use it in the Console to browse the labels. It opens an interactive viewer, so do not include it in the document you render.
-
 ### Questions to answer
 
+::: {.callout-note}
+#### Questions
 1.  How many rows and columns are in the imported data?
 2.  What are the variable names?
 3.  Which variables look like questionnaire items, and which look like precomputed variables?
 4.  What is the difference between a *variable label* and a *value label*?
 5.  Which variables contain missing values?
-
-*Your answer:*
 
 Use code to support your answers. The table below counts missing values for every variable and shows only the variables that have any.
 
@@ -115,8 +113,18 @@ Use code to support your answers. The table below counts missing values for ever
 data_raw |>
   summarise(across(everything(), \(x) sum(is.na(x)))) |>
   pivot_longer(everything(), names_to = "variable", values_to = "n_missing") |>
-  filter(n_missing > 0)
+  filter(n_missing > 0) |>
+  knitr::kable()
 ```
+
+:::
+
+::: {.callout-tip title="Answers"}
+*Your answer here*
+
+
+:::
+
 
 
 ## Create a data dictionary
@@ -150,15 +158,22 @@ Alternatively, you can use `view_df()` in the Console to browse the labels inter
 data_raw |> view_df()
 ```
 
+### Questions to Answer
 
-### Questions to answer
+::: callout-note
+#### Questions
 
 1.  Which variables have clear, useful labels?
 2.  Which labels should be revised for readability in your report?
 3.  Which variables are nominal, ordinal, or approximately interval for this assignment? Explain at least three, using the questionnaire.
 4.  Which value labels are essential for interpreting the data, and which are predictable from the response scale?
+:::
 
-**Your answer:**
+::: {.callout-tip title="Answers"}
+*Your answer here*
+
+
+:::
 
 Keep `data_raw` unchanged as a reference copy. Do all cleaning on a copy.
 
@@ -178,13 +193,22 @@ Labels are documentation that travels with the data. Stripping them (for example
 | Yes/no | Yes = 1; no = 2; no answer = 3 |
 | Awareness/use | Aware and have used = 1; aware but have not used = 2; unaware = 3 |
 
-The exhibit does not list question numbers. Matching it to the questionnaire: q3 to q6 and q30 to q34 are the agreement items; q7 and q8 use very high to very low; q9 is the frequency item; q10 is excellent to poor; q37 is excellent to very poor; q11, q12, q27, and q38 are yes/no; and q13 to q26 are awareness/use items.
+> The exhibit does not list question numbers. Matching it to the questionnaire: q3 to q6 and q30 to q34 are the agreement items; q7 and q8 use very high to very low; q9 is the frequency item; q10 is excellent to poor; q37 is excellent to very poor; q11, q12, q27, and q38 are yes/no; and q13 to q26 are awareness/use items.
 
+#### Questions to Answer
+
+::: callout-note
+#### Questions
 Compare this table with the value labels you printed in Section 2. Which codes in the file have no label?
+:::
 
+::: {.callout-tip title="Answers"}
 *Your answer:*
 
-### Add, edit, and remove labels
+
+:::
+
+### Add, edit, and remove labels with labelled package
 
 The `labelled` package works well with the tidyverse. The main functions are:
 
@@ -208,11 +232,9 @@ var_label(data_raw$q7)
 val_labels(data_raw$q7)
 
 # Add a label to one code, then strip all value labels
-data_raw$q7 |> add_value_labels("Refused" = 7) |> val_labels()
-
 data_raw$q7 |> add_value_labels("Refused" = 7)
 data_raw$q7 |> var_label()
-data_raw$q7 |> remove_var_label() |> var_label()
+data_raw$q7 |> remove_var_label()
 data_raw$q7 |> val_labels()
 ```
 
@@ -240,7 +262,7 @@ five_pt_likert <- c(
 )
 
 data_labelled <- data_raw |>
-  #select(-c(OverallEmployeePerformace, employeeperformance)) |>
+  select(-c(OverallEmployeePerformace, employeeperformance)) |>
   mutate(
     across(c(q3:q6, q30:q34), \(x) add_value_labels(x, five_pt_likert))
   )
@@ -266,14 +288,26 @@ data_labelled <- data_labelled |>
 val_labels(data_labelled$q13)
 val_labels(data_labelled$q11)
 var_label(data_labelled$q37)
+val_labels(data_labelled$q37)
 
 view_df(data_labelled)
 ```
 
-Notice that q8's variable label in the file ("statement frequency") duplicates q9's label, but q8 uses the very high to very low scale. Check the questionnaire for what q8 asks. How would you relabel it with `set_variable_labels()`?
+### Questions to answer
+::: callout-note
+### Questions
+Notice that q8's variable label in the file ("statement frequency") duplicates q9's label, but q8 uses the very high to very low scale for "Loan Rates". Check the questionnaire for what q8 asks. How would you relabel it with `set_variable_labels()`?
+:::
 
+::: {.callout-tip title="Answers"}
 *Your answer:*
-
+```{r}
+data_labelled <- data_labelled |>
+  mutate(
+    q8 = set_variable_labels(q8, "Loan Rates")
+  )
+```
+:::
 
 ## Create an analysis copy
 
@@ -288,9 +322,18 @@ data <- data_labelled |>
 names(data)
 ```
 
-Explain why using an already computed index could be a problem when the purpose of this assignment is to evaluate and construct measures.
+### Questions to Answer
 
+::: callout-note
+### Questions
+Explain why using an already computed index could be a problem when the purpose of this assignment is to evaluate and construct measures.
+:::
+
+::: {.callout-tip title="Answers"}
 *Your answer:*
+
+
+:::
 
 ### Data-quality checks
 
@@ -312,9 +355,18 @@ data |>
   gt()
 ```
 
-Compare these values with the questionnaire. Does any variable contain a value that the questionnaire does not define?
+### Questions to Answer
 
+::: callout-note
+### Questions
+Compare these values with the questionnaire. Does any variable contain a value that the questionnaire does not define?
+:::
+
+::: {.callout-tip title="Answers"}
 *Your answer:*
+
+
+:::
 
 ## Recode special responses and reverse-code items
 
@@ -347,9 +399,9 @@ data <- data |>
 -  **List of items to reverse-code**:
 
   -  q7, q8, and q37: very high to very low (1 = very high, 5 = very low)
+  -  q9: too often to never (1 = too often, 5 = never)
   -  q10: excellent to poor (1 = excellent, 4 = poor)
-  -  Do not reverse-code q9 (frequency): The questionnaire shows that the best response for q9 is in the middle of the scale
-  -  q13 to q26: These can be considered ordinal scale although they are nominal categories, strictly speaking. 
+  -  q13 to q26: "Aware and Have Used (1)" to Unaware of Services (3). These can be considered ordinal scale although they are nominal categories, strictly speaking. 
   
 
 For a scale that runs from a minimum to a maximum, the formula is:
@@ -366,12 +418,14 @@ data <- data |>
   mutate(
     q7r = 6 - q7,
     q8r = 6 - q8,
+    q9r = 6 - q9,
     q10r = 5 - q10,
     q37r = 6 - q37
   ) |>
   set_variable_labels(
     q7r = "Savings rates (reversed: higher = higher rates)",
     q8r = "Rates, q8 (reversed: higher = higher rates)",
+    q9r = "Frequency of statements (reversed: higher = better)",
     q10r = "Statement accuracy (reversed: higher = better)",
     q37r = "Overall rating (reversed: higher = better)"
   ) |>
@@ -390,6 +444,13 @@ data <- data |>
       "High" = 4,
       "Very High" = 5
     ),
+    q9r = c(
+      "Never" = 1,
+      "Not Often Enough" = 2,
+      "About Right" = 3,
+      "Very Often" = 4,
+      "Too Often" = 5
+    ),
     q10r = c("Poor" = 1, "Fair" = 2, "Good" = 3, "Excellent" = 4),
     q37r = c(
       "Very Poor" = 1,
@@ -401,27 +462,55 @@ data <- data |>
   )
 ```
 
-Two sets of items are deliberately **not** reversed. Read the questionnaire and value labels, then answer the questions below.
+Awareness items are deliberately **not** reversed. Read the questionnaire and value labels, then answer the questions below.
 
--   **q9** (frequency of statements): the labels run from "Too Often" through "About Right" to "Never". The best response is in the *middle* of the scale, so the scale is not ordered from unfavorable to favorable and a simple reversal would not make the values comparable.
 -   **q13 to q26** (awareness and use of products and services) have the categories "Aware and have used", "Aware but have not used", and "Unaware". These are categories, not a rating from bad to good, so a formula such as `4 - x` has no meaningful interpretation. (The yes/no items q11, q12, q27, and q38 are also categories.)
 
+#### Treating Awareness Items as Ordinal Scale
 
-#### Questions to answer
+::: callout-note
+#### Questions
 
-1.  Why is a reversal inappropriate for q9? How could you code q9 to answer "was the frequency about right?" instead?
-2.  Why should q13 to q26 not be reversed or averaged into one score? What would be a more appropriate way to summarize them?
+Let's suppose you want to treat awareness questions (q13 through q26) as an ordinal scale and thus want to create new variables by reverse-coding them. Write the code below.  Code to reverse q13r through q26r. Add appropriate variable labels and value labels. Explain your code line by line 
+:::
 
+::: {.callout-tip title="Answers"}
 *Your answer:*
-
-
-#### Awareness Items as Ordinal Scale
-
-**Task:** Let's suppose you want to treat awareness questions (q13 through q26) as an ordinal scale and thus want to create new variables by reverse-coding them. Write the code below
-
 ```{r}
+#| label: reverse-awareness
+aw_labels <- c(
+  "Unaware" = 1,
+  "Aware but have not used" = 2,
+  "Aware and have used" = 3
+)
 
+data <- data |>
+  mutate(
+    across(
+      q13:q26,
+      \(x) {
+        x_rev <- 4 - x
+        var_label(x_rev) <- str_c(
+          var_label(x),
+          " (reversed: higher = more aware/used)"
+        )
+        val_labels(x_rev) <- aw_labels
+        x_rev
+      },
+      .names = "{.col}r"
+    )
+  )
 ```
+
+**Code Explanation:**
+1. We define a vector `aw_labels` that contains the value labels for the reversed awareness items. The labels are assigned to the corresponding numeric values (1, 2, and 3) in reverse order.
+2. We use the `mutate()` function to create new variables for the reversed awareness items. The `across()` function is used to apply the transformation to all variables from `q13` to `q26`.
+3. Inside the `across()` function, we define an anonymous function that takes each variable `x` and performs the following steps:
+   - We calculate the reversed value `x_rev` by subtracting the original value from 4 (since the original scale is from 1 to 3).
+   - We set the variable label for `x_rev` to indicate that it is reversed and that higher values represent more awareness/usage.
+   - We assign the value labels defined in `aw_labels` to `x_rev`.
+   - Finally, we return `x_rev`, which will be stored as a new variable with the suffix "r" (e.g., `q13r`, `q14r`, etc.).
+:::
 
 ### Verify the recoding
 
@@ -433,6 +522,7 @@ data |> count(q7, q7r)
 data |> count(q8, q8r)
 data |> count(q10, q10r)
 data |> count(q37, q37r)
+data |> count(q13, q13r)
 ```
 
 Check that:
@@ -512,8 +602,9 @@ operations_fa$loadings
 operations_fa$communality
 ```
 
-### Questions to answer
+### Questions to Answer
 
+::: {.callout-note title="Questions"}
 For each candidate measure:
 
 1.  What is the reliability estimate (`raw_alpha`)?
@@ -522,9 +613,15 @@ For each candidate measure:
 4.  Is a one-factor interpretation reasonable given the item wording?
 5.  Do you recommend creating an index? Justify with both statistical evidence and substantive meaning.
 
-**Your answer:**
+**Note**: Do not use a single cutoff as an automatic decision rule. Consider reliability, loadings, item wording, response scales, missing data, and the purpose of the analysis together.
+:::
 
-Do not use a single cutoff as an automatic decision rule. Consider reliability, loadings, item wording, response scales, missing data, and the purpose of the analysis together.
+::: {.callout-tip title="Answers"}
+*Your answer here*
+
+:::
+
+
 
 ### Create indexes only when justified
 
