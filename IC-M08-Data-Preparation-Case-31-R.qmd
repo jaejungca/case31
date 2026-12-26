@@ -1,13 +1,14 @@
 ---
 title: "Data Preparation Assignment"
 subtitle: "Case 31 Employees Federal Credit Union"
-author: "Jae Jung"
+author: "Jae Min Jung"
 date: today
 format:
   html:
     toc: true
-    toc-depth: 3
+    toc-depth: 4
     toc-expand: 1
+    toc-location: right-body
     number-sections: true
     code-fold: false
     code-tools: true
@@ -98,8 +99,9 @@ summary(data_raw) # Min, Max
 
 ### Questions to answer
 
-::: {.callout-note}
+::: callout-note
 #### Questions
+
 1.  How many rows and columns are in the imported data?
 2.  What are the variable names?
 3.  Which variables look like questionnaire items, and which look like precomputed variables?
@@ -116,16 +118,11 @@ data_raw |>
   filter(n_missing > 0) |>
   knitr::kable()
 ```
-
 :::
 
 ::: {.callout-tip title="Answers"}
 *Your answer here*
-
-
 :::
-
-
 
 ## Create a data dictionary
 
@@ -171,8 +168,6 @@ data_raw |> view_df()
 
 ::: {.callout-tip title="Answers"}
 *Your answer here*
-
-
 :::
 
 Keep `data_raw` unchanged as a reference copy. Do all cleaning on a copy.
@@ -199,13 +194,12 @@ Labels are documentation that travels with the data. Stripping them (for example
 
 ::: callout-note
 #### Questions
+
 Compare this table with the value labels you printed in Section 2. Which codes in the file have no label?
 :::
 
 ::: {.callout-tip title="Answers"}
 *Your answer:*
-
-
 :::
 
 ### Add, edit, and remove labels with labelled package
@@ -240,14 +234,13 @@ data_raw$q7 |> val_labels()
 
 ### Fixing Metadata Problems
 
-The chunk below fixes the problems found by comparing the file with Exhibit 31.2. It adds the missing "unaware" and "no answer" codes and labels the two precomputed variables. 
+The chunk below fixes the problems found by comparing the file with Exhibit 31.2. It adds the missing "unaware" and "no answer" codes and labels the two precomputed variables.
 
--  Remove the two precomputed variables from the questionnaire items, because they are not part of the survey, and you don't know how it was created. Keep them in `data_raw` as a reference copy.
+-   Remove the two precomputed variables from the questionnaire items, because they are not part of the survey, and you don't know how it was created. Keep them in `data_raw` as a reference copy.
 
--  Below is an example of how to add a value label to a single variable. Use `across()` to apply it to multiple variables at once.
+-   Below is an example of how to add a value label to a single variable. Use `across()` to apply it to multiple variables at once.
 
--  Complete for all questionnaire variables that need a label added or changed. Check the questionnaire to see which variables use the "unaware" and "no answer" codes.
-
+-   Complete for all questionnaire variables that need a label added or changed. Check the questionnaire to see which variables use the "unaware" and "no answer" codes.
 
 ```{r}
 #| label: add-labels
@@ -294,13 +287,16 @@ view_df(data_labelled)
 ```
 
 ### Questions to answer
+
 ::: callout-note
 ### Questions
+
 Notice that q8's variable label in the file ("statement frequency") duplicates q9's label, but q8 uses the very high to very low scale for "Loan Rates". Check the questionnaire for what q8 asks. How would you relabel it with `set_variable_labels()`?
 :::
 
 ::: {.callout-tip title="Answers"}
 *Your answer:*
+
 ```{r}
 data_labelled <- data_labelled |>
   mutate(
@@ -326,13 +322,12 @@ names(data)
 
 ::: callout-note
 ### Questions
+
 Explain why using an already computed index could be a problem when the purpose of this assignment is to evaluate and construct measures.
 :::
 
 ::: {.callout-tip title="Answers"}
 *Your answer:*
-
-
 :::
 
 ### Data-quality checks
@@ -359,22 +354,21 @@ data |>
 
 ::: callout-note
 ### Questions
+
 Compare these values with the questionnaire. Does any variable contain a value that the questionnaire does not define?
 :::
 
 ::: {.callout-tip title="Answers"}
 *Your answer:*
-
-
 :::
 
 ## Recode special responses and reverse-code items
 
 Reverse coding is needed when a larger number represents a less favorable response than a smaller number. After reverse coding, larger values should mean the same thing across all items that will be combined.
 
--  Fix reverse labels whenever numeric codes do not match the order of the response scale. 
+-   Fix reverse labels whenever numeric codes do not match the order of the response scale.
 
-  -  For example, q37 runs 1 to 5, but the labels run from "Excellent" to "Very Poor", so the labels are reversed. We want the labels to match the numeric order, so we will relabel q37 as "Very Poor" = 1 through "Excellent" = 5.
+-   For example, q37 runs 1 to 5, but the labels run from "Excellent" to "Very Poor", so the labels are reversed. We want the labels to match the numeric order, so we will relabel q37 as "Very Poor" = 1 through "Excellent" = 5.
 
 ### "No Opinion" and "No answer" responses
 
@@ -396,21 +390,23 @@ data <- data |>
 
 ### Reverse coding
 
--  **List of items to reverse-code**:
+#### **List of items to reverse-code**:
 
-  -  q7, q8, and q37: very high to very low (1 = very high, 5 = very low)
-  -  q9: too often to never (1 = too often, 5 = never)
-  -  q10: excellent to poor (1 = excellent, 4 = poor)
-  -  q13 to q26: "Aware and Have Used (1)" to Unaware of Services (3). These can be considered ordinal scale although they are nominal categories, strictly speaking. 
-  
+-   q7, q8, and q37: very high to very low (1 = very high, 5 = very low)
 
-For a scale that runs from a minimum to a maximum, the formula is:
+-   q9: too often to never (1 = too often, 5 = never)
+
+-   q10: excellent to poor (1 = excellent, 4 = poor)
+
+-   q13 to q26: "Aware and Have Used (1)" to Unaware of Services (3). These can be considered ordinal scale although they are nominal categories, strictly speaking.
+
+> For a scale that runs from a minimum to a maximum, the formula is:
 
 $$\text{reversed} = \text{minimum} + \text{maximum} - \text{original}$$
 
-For a scale starting at 1, this equals `maximum + 1 - original`. From Exhibit 31.2, q7, q8, and q37 run 1 to 5, and q10 runs 1 to 4.
-
-Arithmetic on a labelled variable returns a plain number, so the old labels are not carried over. That is the right behavior, because the old labels would now be wrong (for example, 1 used to mean "Very High"). We then attach new variable labels and value labels that describe the reversed direction.
+> For a scale starting at 1, this equals `maximum + 1 - original`. From Exhibit 31.2, q7, q8, and q37 run 1 to 5, and q10 runs 1 to 4.
+>
+> Arithmetic on a labelled variable returns a plain number, so the old labels are not carried over. That is the right behavior, because the old labels would now be wrong (for example, 1 used to mean "Very High"). We then attach new variable labels and value labels that describe the reversed direction.
 
 ```{r}
 #| label: reverse-code
@@ -462,20 +458,21 @@ data <- data |>
   )
 ```
 
-Awareness items are deliberately **not** reversed. Read the questionnaire and value labels, then answer the questions below.
+#### **Awareness items** are deliberately **not** reversed. Read the questionnaire and value labels, then answer the questions below.
 
 -   **q13 to q26** (awareness and use of products and services) have the categories "Aware and have used", "Aware but have not used", and "Unaware". These are categories, not a rating from bad to good, so a formula such as `4 - x` has no meaningful interpretation. (The yes/no items q11, q12, q27, and q38 are also categories.)
 
-#### Treating Awareness Items as Ordinal Scale
+#### Tasks: Treating Awareness Items as Ordinal Scale
 
 ::: callout-note
-#### Questions
+#### Tasks to Do
 
-Let's suppose you want to treat awareness questions (q13 through q26) as an ordinal scale and thus want to create new variables by reverse-coding them. Write the code below.  Code to reverse q13r through q26r. Add appropriate variable labels and value labels. Explain your code line by line 
+Let's suppose you want to treat awareness questions (q13 through q26) as an ordinal scale and thus want to create new variables by reverse-coding them. Write the code below. Code to reverse q13r through q26r. Add appropriate variable labels and value labels. Explain your code line by line
 :::
 
 ::: {.callout-tip title="Answers"}
 *Your answer:*
+
 ```{r}
 #| label: reverse-awareness
 aw_labels <- c(
@@ -503,16 +500,23 @@ data <- data |>
 ```
 
 **Code Explanation:**
-1. We define a vector `aw_labels` that contains the value labels for the reversed awareness items. The labels are assigned to the corresponding numeric values (1, 2, and 3) in reverse order.
-2. We use the `mutate()` function to create new variables for the reversed awareness items. The `across()` function is used to apply the transformation to all variables from `q13` to `q26`.
-3. Inside the `across()` function, we define an anonymous function that takes each variable `x` and performs the following steps:
-   - We calculate the reversed value `x_rev` by subtracting the original value from 4 (since the original scale is from 1 to 3).
-   - We set the variable label for `x_rev` to indicate that it is reversed and that higher values represent more awareness/usage.
-   - We assign the value labels defined in `aw_labels` to `x_rev`.
-   - Finally, we return `x_rev`, which will be stored as a new variable with the suffix "r" (e.g., `q13r`, `q14r`, etc.).
+
+1.  We define a vector `aw_labels` that contains the value labels for the reversed awareness items. The labels are assigned to the corresponding numeric values (1, 2, and 3) in reverse order.
+
+2.  We use the `mutate()` function to create new variables for the reversed awareness items. The `across()` function is used to apply the transformation to all variables from `q13` to `q26`.
+
+3.  Inside the `across()` function, we define an anonymous function that takes each variable `x` and performs the following steps: - We calculate the reversed value `x_rev` by subtracting the original value from
+
+4.  (since the original scale is from 1 to 3).
+
+    1.  We set the variable label for `x_rev` to indicate that it is reversed and that higher values represent more awareness/usage.
+
+    2.  We assign the value labels defined in `aw_labels` to `x_rev`.
+
+    3.  Finally, we return `x_rev`, which will be stored as a new variable with the suffix "r" (e.g., `q13r`, `q14r`, etc.).
 :::
 
-### Verify the recoding
+### Verify the Recoding
 
 Never assume a recode worked. Compare the original and reversed values with a cross-tabulation.
 
@@ -618,10 +622,7 @@ For each candidate measure:
 
 ::: {.callout-tip title="Answers"}
 *Your answer here*
-
 :::
-
-
 
 ### Create indexes only when justified
 
@@ -652,6 +653,7 @@ data |>
 
 ## Report your data-preparation decisions
 
+:::: {.callout-note title="Instructions"}
 Write a concise narrative that covers:
 
 -   how the SPSS data were imported;
@@ -665,11 +667,12 @@ Write a concise narrative that covers:
 -   any limitations or unresolved data-quality concerns.
 
 Include tables or output that help a reader verify your decisions. Do not paste every output into the report.
+:::
 
 **Your narrative:**
-::: {.callout-note title="Data Preparation Narrative"}
 
-
+::: {.callout-tip title="Data Preparation Narrative"}
+*Your narrative here*
 
 :::
 
@@ -680,17 +683,15 @@ Include tables or output that help a reader verify your decisions. Do not paste 
 data |> view_df()
 ```
 
-
 ## Save your work to a new SPSS file
 
-**Instructions:** 
+**Instructions:**
 
--  Save the cleaned data to a new SPSS file. The file name must include your initials and the word "cleaned". 
+-   Save the cleaned data to a new SPSS file. The file name must include your initials and the word "cleaned".
 
--  The new file must fix all the coding problems, including reverse coding, and improper use of missing values, variable labels, and value labels. 
+-   The new file must fix all the coding problems, including reverse coding, and improper use of missing values, variable labels, and value labels.
 
--  It must also include any new indexes you created.
-
+-   It must also include any new indexes you created.
 
 ```{r}
 #| label: save-spss
@@ -734,20 +735,21 @@ If your repository uses a different GitHub Pages workflow, follow the course ins
 Submit:
 
 1.  the QMD source file with an Appendix section that containts:
-  -  Clickable link to GitHub Pages
-  -  Clickable link to GitHub Repo
-  
-2.  the rendered HTML file 
 
+-   Clickable link to GitHub Pages
+-   Clickable link to GitHub Repo
+
+2.  the rendered HTML file
 
 ## Appendix: GitHub Pages link
 
 Replace the placeholder with the full public URL of your report. The link must be clickable in the rendered HTML.
 
-**Published report:** 
+**Published report:**
 
 -   [View my GitHub Pages report](https://USERNAME.github.io/REPOSITORY/FIILENAME.html)
 
 -   [GithUb Repo for Case 31](https://www.github.com/USERNAME/REPOSITORY)
 
 Do not leave the placeholder URL in your final submission.
+::::
